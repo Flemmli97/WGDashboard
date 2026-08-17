@@ -11,7 +11,7 @@ import sqlalchemy as db
 from .DatabaseConnection import ConnectionString
 from flask import current_app
 
-WebHookActions = ['peer_created', 'peer_deleted', 'peer_updated']
+WebHookActions = ['peer_created', 'peer_deleted', 'peer_updated', 'configuration_info_update']
 class WebHook(BaseModel):
     WebHookID: str = ''
     PayloadURL: str = ''

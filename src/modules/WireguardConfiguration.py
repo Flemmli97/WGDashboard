@@ -1237,6 +1237,20 @@ class WireguardConfiguration:
             return False, "Key does not exist", None
         self.storeConfigurationInfo()
         return True, None, None
+        
+    def getConfigurationInfo(self, key: str) -> Any:
+        if key == "Description":
+            return self.configurationInfo.Description
+        elif key == "OverridePeerSettings":
+            return self.configurationInfo.OverridePeerSettings
+        elif key == "PeerGroups":
+            return self.configurationInfo.PeerGroups
+        elif key == "PeerTrafficTracking":
+            return self.configurationInfo.PeerTrafficTracking
+        elif key == "PeerHistoricalEndpointTracking":
+            return self.configurationInfo.PeerHistoricalEndpointTracking
+        else: 
+            return None
     
     def __validateOverridePeerSettings(self, key: str, value: str | int) -> tuple[bool, None] | tuple[bool, str]:
         status = True

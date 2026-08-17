@@ -470,10 +470,28 @@ def API_updateWireguardConfigurationInfo():
         return ResponseObject(status=False, message="Please provide configuration name, key and value")
     if name not in WireguardConfigurations.keys():
         return ResponseObject(False, "Configuration does not exist", status_code=404)
-    
+    info_key = key
     status, msg, key = WireguardConfigurations[name].updateConfigurationInfo(key, value)
-    
-    return ResponseObject(status=status, message=msg, data=key)
+    if status:
+        DashboardWebHooks.RunWebHook("configuration_info_update", {
+            "configuration": name,
+            "name": info_key
+        })
+    return ResponseObject(status=status, message=msg, data=info_key)
+
+@app.post(f'{APP_PREFIX}/api/getWireguardConfigurationInfo')
+def API_getWireguardConfigurationInfo():
+    data = request.get_json()
+    name = data.get('configurationName')
+    info = data.get('infoName')
+    if not all([data, info]):
+        return ResponseObject(status=False, message="Please provide configuration name and info name")
+    if name not in WireguardConfigurations.keys():
+        return ResponseObject(False, "Configuration does not exist", status_code=404)
+    result = WireguardConfigurations[name].getConfigurationInfo(info)
+    if not result:
+        return ResponseObject(False, "Info does not exist", status_code=404)
+    return ResponseObject(data=result)
 
 @app.get(f'{APP_PREFIX}/api/getWireguardConfigurationRawFile')
 def API_GetWireguardConfigurationRawFile():
@@ -1027,6 +1045,17 @@ def API_downloadPeer(configName):
     if len(data['id']) == 0 or not peerFound:
         return ResponseObject(False, "Peer does not exist")
     return ResponseObject(data=peer.downloadPeer())
+
+@app.get(f"{APP_PREFIX}/api/getPeer/<configName>")
+def API_getPeer(configName):
+    data = request.args
+    if configName not in WireguardConfigurations.keys():
+        return ResponseObject(False, "Configuration does not exist")
+    configuration = WireguardConfigurations[configName]
+    peerFound, peer = configuration.searchPeer(data['id'])
+    if len(data['id']) == 0 or not peerFound:
+        return ResponseObject(False, "Peer does not exist")
+    return ResponseObject(data=vars(peer))
 
 @app.get(f"{APP_PREFIX}/api/downloadAllPeers/<configName>")
 def API_downloadAllPeers(configName):

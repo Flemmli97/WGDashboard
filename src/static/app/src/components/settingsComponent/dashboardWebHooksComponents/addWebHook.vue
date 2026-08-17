@@ -29,7 +29,8 @@ if (!props.webHook){
 const Actions = ref({
 	'peer_created': GetLocale("Peer Created"),
 	'peer_deleted': GetLocale("Peer Deleted"),
-	'peer_updated': GetLocale("Peer Updated")
+	'peer_updated': GetLocale("Peer Updated"),
+	'configuration_info_update': GetLocale("Configuration Info Updated")
 })
 const emits = defineEmits(['refresh', 'delete'])
 import { DashboardConfigurationStore } from "@/stores/DashboardConfigurationStore"
